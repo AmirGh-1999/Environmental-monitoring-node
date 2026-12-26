@@ -1,4 +1,4 @@
-name: C Host Unit Tests
+name: CI Tests
 
 on:
   push:
@@ -7,20 +7,22 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build-and-test:
+  host-unit-tests:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Check out repository
-      uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-    - name: Compile host unit tests
-      run: |
-        gcc -Wall -Wextra -Werror -std=c99 -I./firmware/include \
-            firmware/src/telemetry_protocol.c \
-            tests/test_telemetry.c \
-            -o run_tests
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-    - name: Execute host tests
-      run: |
-        ./run_tests
+      - name: Build and Run C Host Unit Tests
+        run: |
+          gcc -Wall -Wextra -Werror -I./firmware/include firmware/src/telemetry_protocol.c tests/test_telemetry.c -o host_test
+          ./host_test
+
+      - name: Run Python Gateway Unit Tests
+        run: |
+          python -m unittest tests/test_gateway_parser.py -v
