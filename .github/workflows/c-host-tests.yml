@@ -1,0 +1,26 @@
+name: C Host Unit Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v4
+
+    - name: Compile host unit tests
+      run: |
+        gcc -Wall -Wextra -Werror -std=c99 -I./firmware/include \
+            firmware/src/telemetry_protocol.c \
+            tests/test_telemetry.c \
+            -o run_tests
+
+    - name: Execute host tests
+      run: |
+        ./run_tests
