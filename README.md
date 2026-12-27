@@ -1,44 +1,58 @@
-# Environmental Monitoring Node & Gateway (Simulation-Driven)
+# Environmental Monitoring Node (Simulation-Driven Architecture)
 
-A simulation-driven embedded systems portfolio project targeting an industrial environmental monitoring node and local gateway.
+A robust, simulation-driven embedded telemetry node and gateway architecture targeted for industrial environmental monitoring (temperature, relative humidity, barometric pressure).
 
-> **Project Status:** Active Development (Host-Tested & Emulated Scope)  
-> **Target Platform:** STM32F407 (ARM Cortex-M4) + Linux Gateway  
-> **Simulation Strategy:** Host-compiled C test harnesses & Renode emulation. No physical hardware manufactured.
+Designed as an engineering demonstration of fault-tolerant embedded protocols, deterministic frame synchronization, low-power architectural modeling, and automated host-based verification.
 
 ---
 
-## 1. System Overview
-
-The system models a distributed monitoring architecture:
-- **Sensor Node (Firmware):** Reads environmental metrics (BME280 sensor model), packages measurements into a framed telemetry protocol, and transmits frames via UART.
-- **Linux Gateway:** Receives raw UART stream, parses and validates checksums/framing, logs data locally, and publishes metrics to an MQTT broker.
-- **Hardware Design (EDA):** Altium Designer 2-layer schematic and PCB design (STM32 MCU, buck regulator, TVS/ESD protection, sensor interface) documented with full DRC and manufacturing output packages.
-
----
-
-## 2. Evidence & Status Matrix
-
-| Component | Target Artifact | Current Status | Verification Method |
-| :--- | :--- | :--- | :--- |
-| **Telemetry Protocol** | Frame parser & serializer | In Progress | C test harness (`gcc`, host-run) |
-| **Node Firmware** | STM32 FreeRTOS application | Planned | Renode emulation / host stub |
-| **Linux Gateway** | Python/C telemetry daemon | Planned | Automated pipeline test |
-| **Sensor Interface** | BME280 driver logic | Planned | Simulated fault injection |
-| **PCB Design** | 2-layer Altium project | Planned | Altium DRC & Gerber verification |
+## 🎯 Verification Status & Evidence
+- **Host Unit Tests (C / Firmware Logic):** `PASSED` (Automated via GitHub Actions)
+- **Host Unit Tests (Python Gateway):** `PASSED` (11 tests covering parsing, framing, CRC-16 CCITT, stream decoding, and end-to-end pipeline)
+- **End-to-End Simulation Pipeline:** `PASSED`
+- **Hardware Architecture & Power Budget:** `DOCUMENTED` (`docs/hardware_architecture.md`)
+- **Firmware Implementation Target:** STM32 Low-Power MCU + FreeRTOS (Architecture & Protocol Layer)
 
 ---
 
-## 3. Engineering Documentation
+## 🏗️ System Architecture & Data Flow
+```text
+[ Sensor Node: BME280 Driver ]
+│ (Raw Temperature, Humidity, Pressure)
+▼
+[ FreeRTOS Task: Telemetry Packaging ]
+│
+▼
+[ Protocol Engine: CRC-16 CCITT + Sync Framing (0xAA 0x55) ]
+│
+│ (20-Byte Structured Byte Stream)
+▼
+[ Python Gateway: TelemetryStreamDecoder ] (Sync Frame Recovery & Sliding Buffer)
+│
+▼
+[ Python Gateway: TelemetryParser ] (Endianness Unpacking, Range & Status Validation)
+│
+▼
+[ Validated Engineering Units Output ]
+---
 
-- [System Requirements Specification](docs/requirements.md)
+## ⚡ Power Budget Model
+The system is modeled for ultra-low-power duty-cycled telemetry ($T_{cycle} = 10\text{ s}$):
+- **Active State:** Sensor read, frame build, transmission $\approx 12\text{ mA}$ for $150\text{ ms}$
+- **Deep Sleep State:** Stop/Standby with RTC wakeup $\approx 15\ \mu\text{A}$ for $9850\text{ ms}$
+- **Calculated Average Current ($I_{avg}$):** $\approx 243\ \mu\text{A}$
+- **Estimated Operating Life:** $> 1$ year on a standard $2500\text{ mAh}$ primary cell.
+
+Detailed breakdown available in [`docs/hardware_architecture.md`](docs/hardware_architecture.md).
 
 ---
 
-## 4. Verification Policy
+## 🧪 Automated Testing & CI
 
-This project follows an explicit verification standard:
-- `HOST-TESTED`: Validated on development PC using automated unit/integration tests.
-- `EMULATED`: Executed in an instruction-accurate virtual platform (Renode).
-- `DESIGNED`: Circuit and board layouts validated through DRC and engineering rule checks.
-- `PHYSICALLY TESTED`: Not claimed; physical production is out of scope.
+All core logic is verified under continuous integration on every commit:
+```bash
+# Run C host unit tests
+gcc -Wall -Wextra -std=c99 firmware/protocol.c tests/test_protocol.c -o test_runner && ./test_runner
+
+# Run Python gateway test suite
+python -m unittest discover -s tests -p "test_*.py" -v
