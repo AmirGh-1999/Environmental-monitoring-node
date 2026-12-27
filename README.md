@@ -1,8 +1,6 @@
 # Environmental Monitoring Node (Simulation-Driven Architecture)
-
+[![CI Tests](https://github.com/AmirGh-1999/Environmental-monitoring-node/actions/workflows/ci.yml/badge.svg)](https://github.com/AmirGh-1999/Environmental-monitoring-node/actions/workflows/ci.yml)
 A robust, simulation-driven embedded telemetry node and gateway architecture targeted for industrial environmental monitoring (temperature, relative humidity, barometric pressure).
-
-Designed as an engineering demonstration of fault-tolerant embedded protocols, deterministic frame synchronization, low-power architectural modeling, and automated host-based verification.
 
 ---
 
